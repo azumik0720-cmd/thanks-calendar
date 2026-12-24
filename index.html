@@ -233,6 +233,8 @@ body{
 @keyframes spin{to{transform:rotate(360deg);}}
 
 /* SHOPPING */
+/* 入力欄を選んだとき、ブラウザが画面の枠ごとずらすのを防ぐ（買い物タブの間だけ） */
+.phone.shop-on,.phone.shop-on .screens{overflow:clip;}
 .shop-list-wrap{position:relative;flex:1;min-height:0;}
 .shop-list{height:100%;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:10px 14px;}
 .shop-row{display:flex;align-items:center;min-height:44px;padding:0 4px;gap:12px;font-size:15px;line-height:1.4;color:var(--inkd);cursor:pointer;}
@@ -595,7 +597,9 @@ const BNAV = { calendar: 'bnav-cal', shopping: 'bnav-shop', hancho: 'bnav-han', 
 
 function setActive(id) { document.querySelectorAll('.screen').forEach(s => { s.classList.toggle('active', s.id === id); }); }
 function showMain(name) {
-  mainScreen = name; screenStack = []; setActive(MAIN[name]);
+  mainScreen = name; screenStack = [];
+  document.querySelector('.phone').classList.toggle('shop-on', name === 'shopping');
+  setActive(MAIN[name]);
   Object.keys(BNAV).forEach(k => { document.getElementById(BNAV[k]).classList.toggle('active', k === name); });
   if (name === 'shopping') { renderScreenHeader('shopping'); renderShopping(); }
   if (name === 'hancho') { renderScreenHeader('hancho'); renderHancho(); buildPersonFilterChips(); }
@@ -1513,7 +1517,7 @@ function undoShopClear() {
   const submit = () => { addShopItem(input.value); input.value = ''; };
   // 日本語の変換を確定するEnterでは追加しない（SafariはkeyCode 229で判別）
   input.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing && e.keyCode !== 229) { e.preventDefault(); submit(); } });
-  input.addEventListener('blur', () => window.scrollTo(0, 0));
+  input.addEventListener('blur', () => setTimeout(() => { if (document.activeElement !== input) window.scrollTo(0, 0); }, 150));
   const add = document.getElementById('shop-add');
   add.addEventListener('mousedown', e => e.preventDefault()); // 続けて入力できるようキーボードを閉じない
   shopTap(add, '追加', submit);
